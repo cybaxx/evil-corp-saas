@@ -3,12 +3,18 @@ import bcrypt
 import psycopg2
 import psycopg2.extras
 from flask import Flask, request, jsonify, session
-from flask_cors import CORS
 from functools import wraps
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "fsociety-5-9-key")
-CORS(app, supports_credentials=True, origins=["http://localhost:3000"])
+
+@app.after_request
+def add_cors(response):
+    response.headers["Access-Control-Allow-Origin"] = request.headers.get("Origin", "*")
+    response.headers["Access-Control-Allow-Credentials"] = "true"
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    response.headers["Access-Control-Allow-Methods"] = "GET,POST,PUT,DELETE,OPTIONS"
+    return response
 
 
 def get_db():

@@ -1,0 +1,109 @@
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: ecorp
+  name: backend
+spec:
+  selector:
+    app: backend
+  ports:
+    - port: 5000
+      targetPort: 5000
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: ecorp
+  name: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      initContainers:
+        - name: init-db
+          image: postgres:16-alpine
+          env:
+            - name: PGHOST
+              value: db.ecorp.svc.cluster.local
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: ecorp-secrets
+                  key: db-user
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ecorp-secrets
+                  key: db-pass
+            - name: PGDATABASE
+              valueFrom:
+                secretKeyRef:
+                  name: ecorp-secrets
+                  key: db-name
+          command:
+            - sh
+            - -c
+            - |
+              until pg_isready -h $PGHOST -U $PGUSER; do sleep 2; done
+              psql -h $PGHOST -U $PGUSER -d $PGDATABASE <<'SQL'
+              CREATE TABLE IF NOT EXISTS users (
+                id SERIAL PRIMARY KEY,
+                username VARCHAR(50) UNIQUE NOT NULL,
+                email VARCHAR(100) UNIQUE NOT NULL,
+                password_hash VARCHAR(255) NOT NULL,
+                role VARCHAR(20) DEFAULT 'user',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+              );
+              CREATE TABLE IF NOT EXISTS records (
+                id SERIAL PRIMARY KEY,
+                user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+                title VARCHAR(200) NOT NULL,
+                description TEXT,
+                status VARCHAR(20) DEFAULT 'active',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+              );
+              INSERT INTO users (username, email, password_hash, role) VALUES
+                ('elliot', 'elliot@ecorp.local', '$$2b$$12$$virDULQNe7TGsV1SIdYhVuSSgaF68j3G4FJv8GI4Re.870Ymx3kmy', 'admin'),
+                ('darlene', 'darlene@ecorp.local', '$$2b$$12$$virDULQNe7TGsV1SIdYhVuSSgaF68j3G4FJv8GI4Re.870Ymx3kmy', 'user'),
+                ('mrrobot', 'mrrobot@ecorp.local', '$$2b$$12$$virDULQNe7TGsV1SIdYhVuSSgaF68j3G4FJv8GI4Re.870Ymx3kmy', 'user')
+              ON CONFLICT (username) DO NOTHING;
+              SQL
+      containers:
+        - name: backend
+          image: evil-corp-saas-backend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          env:
+            - name: DB_HOST
+              value: db.ecorp.svc.cluster.local
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: ecorp-secrets
+                  key: db-name
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: ecorp-secrets
+                  key: db-user
+            - name: DB_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: ecorp-secrets
+                  key: db-pass
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: ecorp-secrets
+                  key: secret-key
