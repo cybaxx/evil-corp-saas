@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ecorp
+      POSTGRES_USER: ecorp
+      POSTGRES_PASSWORD: fsociety
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  backend:
+    build: ./backend
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ecorp
+      DB_USER: ecorp
+      DB_PASS: fsociety
+      SECRET_KEY: fsociety-5-9-key
+    ports:
+      - "5050:5000"
+    depends_on:
+      - db
+
+  frontend:
+    build: ./frontend
+    environment:
+      BACKEND_URL: http://backend:5000
+    ports:
+      - "8080:3000"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

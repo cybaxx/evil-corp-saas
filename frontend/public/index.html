@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Corp | Sign In</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <div class="login-card" id="loginCard">
+      <div class="logo">
+        <svg width="80" height="80" viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="95" fill="none" stroke="#cc0000" stroke-width="8"/>
+          <text x="100" y="140" text-anchor="middle" font-size="140" font-weight="900" fill="#cc0000" font-family="serif">E</text>
+        </svg>
+      </div>
+      <h1>E-Corp</h1>
+      <p class="tagline">In every home. In every hand.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="enter your username" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="enter your password" required>
+        </div>
+        <div id="loginError" class="error"></div>
+        <button type="submit" id="loginBtn">SIGN IN</button>
+      </form>
+      <p class="footer-text">&copy; 2026 E-Corp. All rights reserved.</p>
+    </div>
+
+    <div class="dashboard" id="dashboard" style="display:none;">
+      <header>
+        <div class="header-left">
+          <svg width="28" height="28" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="95" fill="none" stroke="#cc0000" stroke-width="8"/>
+            <text x="100" y="140" text-anchor="middle" font-size="140" font-weight="900" fill="#cc0000" font-family="serif">E</text>
+          </svg>
+          <span class="header-title">E-Corp Portal</span>
+        </div>
+        <div class="header-right">
+          <span id="userDisplay"></span>
+          <button class="btn-small" id="logoutBtn">LOGOUT</button>
+        </div>
+      </header>
+      <div class="dash-body">
+        <div class="dash-sidebar">
+          <nav>
+            <a href="#" class="nav-link active" data-section="records">Records</a>
+            <a href="#" class="nav-link" data-section="profile">Profile</a>
+          </nav>
+        </div>
+        <main class="dash-main">
+          <section id="recordsSection">
+            <div class="section-header">
+              <h2>Records</h2>
+              <button class="btn-small" id="newRecordBtn">+ New Record</button>
+            </div>
+            <div id="recordsList"></div>
+          </section>
+          <section id="profileSection" style="display:none;">
+            <h2>Profile</h2>
+            <div id="profileInfo"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay" style="display:none;">
+      <div class="modal">
+        <h3 id="modalTitle">New Record</h3>
+        <form id="recordForm">
+          <div class="field">
+            <label for="recTitle">Title</label>
+            <input type="text" id="recTitle" required>
+          </div>
+          <div class="field">
+            <label for="recDesc">Description</label>
+            <textarea id="recDesc" rows="3"></textarea>
+          </div>
+          <div class="field">
+            <label for="recStatus">Status</label>
+            <select id="recStatus">
+              <option value="active">Active</option>
+              <option value="pending">Pending</option>
+              <option value="locked">Locked</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-small btn-cancel" id="modalCancel">Cancel</button>
+            <button type="submit" class="btn-small">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
